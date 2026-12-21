@@ -1,0 +1,4 @@
+# Line endings are pinned, not left to a clone's core.autocrlf: the fixtures are
+# compared byte for byte with what the PHP package wrote.
+* text=auto eol=lf
+tests/fixtures/*.json -text

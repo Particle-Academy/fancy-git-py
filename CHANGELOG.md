@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to `fancy-git` (the Python twin) are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+> **Pre-1.0: breaking changes land in MINOR releases.** Read this file before
+> upgrading a minor.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-21
+
+First release.
+
+### Added
+
+- **`GitRepository`**: `info`, `status`, `log`, `diff` and `branches`, and the
+  mutations `stage`, `unstage`, `commit`, `checkout`, `fetch`, `pull` and `push`,
+  each with `propose=True` to return an `OperationProposal` instead of running.
+- **`SubprocessRunner`**: an absolute git, a list of arguments and no shell, with
+  a configurable timeout (300 seconds) and output limit (64 MiB per stream).
+- **`GitError`** with a classified `code`, redacted when it is built, and
+  **`redact()`**.
+- **Provider contracts**: `GitProvider`, `IssueProvider` and `ProviderRegistry`,
+  and `fancy_git.http`, the transport the provider adapters share.
+- **`fancy_git.testing`**: `StubProcessRunner`, `FakeTransport` and
+  `json_response`.
+- **Parity as a test:** 8,096 cases written by running
+  `particle-academy/fancy-git`, the fixtures the PHP and Node packages share, and
+  a 40-mutation sweep in CI.
+
+### Security
+
+Stricter than the PHP and Node packages, on purpose:
+
+- `diff()` cannot read files outside the repository through `git diff
+  --no-index`.
+- Hooks, `core.fsmonitor`, diff `textconv`, signature checks and the `fd::`
+  transport are off; git never prompts for a password.
+- A remote URL carrying a credential is refused.
+- `redact()` removes more shapes, and no hostile input makes it slow or makes
+  it return the secret.
+
+### Dependencies
+
+- **Runtime:** none.
+- **Development:** `pytest`, `ruff` and `mypy`, as in every Python package of the
+  kit.

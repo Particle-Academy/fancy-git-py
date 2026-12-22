@@ -18,6 +18,7 @@ import time
 import traceback
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -362,6 +363,18 @@ def test_a_planted_git_in_the_working_directory_is_not_run(sandbox: Sandbox, mon
     # A failure is not remembered: with PATH back, the next call works.
     monkeypatch.setenv("PATH", str(Path(sandbox.executable).parent))
     assert resolve_executable("git") == resolve_executable("git")
+
+
+def test_a_batch_file_is_refused_before_anything_starts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The rule itself, on every platform: CI runs on Linux, where the test below is skipped.
+    started: list[list[str]] = []
+    monkeypatch.setattr("fancy_git.process.sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(SubprocessRunner, "_start", lambda _self, command: started.append(command))
+    (tmp_path / "git.bat").write_text("")
+    with pytest.raises(GitError) as caught:
+        SubprocessRunner().run([str(tmp_path / "git.bat"), "version"])
+    assert caught.value.code is GitErrorCode.INVALID_ARGUMENT
+    assert started == []
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="batch files are a Windows matter")

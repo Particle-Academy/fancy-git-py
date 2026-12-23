@@ -137,7 +137,7 @@ class GitRepository:
         if listed:
             args += ["--", *listed]
         patch = self._git(args, timeout)
-        return Diff(patch, tuple(re.findall(r"^diff --git a/.+? b/(.+)$", patch, re.MULTILINE)))
+        return Diff(patch, _diff_files(patch))
 
     def branches(self, *, timeout: float | None = None) -> list[Branch]:
         names = ["%(refname:short)", "%(HEAD)", "%(objectname)", "%(upstream:short)", "%(refname)"]
@@ -289,3 +289,23 @@ def _refuse_unsafe_remote(remote: str) -> None:
             "Refusing a remote that contains a credential. Use a named remote or a plain URL, "
             "and let a git credential helper supply the credential.",
         )
+
+
+def _diff_files(patch: str) -> tuple[str, ...]:
+    """The files a patch changes, by the name each has afterwards.
+
+    ``diff --git a/X b/Y`` cannot be split at `` b/``, because a path may contain
+    it. A rename or a copy names its target on a line of its own; in every other
+    header both halves are the same path, so its length says where it splits.
+    Every line of a file's content starts with a space, ``+`` or ``-``, so none
+    of it can pass for one of these lines.
+    """
+    files: list[str | None] = []
+    for kind, text in re.findall(r"^(diff --git|rename to|copy to) (.*)$", patch, re.MULTILINE):
+        if kind != "diff --git":
+            files[-1] = text
+            continue
+        path = text[2 : 2 + (len(text) - 5) // 2]
+        files.append(path if text == f"a/{path} b/{path}" else None)
+    # A path git writes in quotes is left out, as AGENTS.md says.
+    return tuple(file for file in files if file is not None and not file.startswith('"'))

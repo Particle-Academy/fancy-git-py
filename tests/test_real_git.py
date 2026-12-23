@@ -162,6 +162,21 @@ def test_status_of_a_conflict(sandbox: Sandbox) -> None:
     assert git.diff().patch.startswith("diff --cc both ways.txt")
 
 
+def test_diff_names_files_whose_path_contains_the_header_separator(sandbox: Sandbox) -> None:
+    repo = sandbox.repo()
+    for name in ("old b", "new b", "lib b"):
+        (repo / name).mkdir()
+    (repo / "old b/old.txt").write_text("content that is long enough to be detected as a rename\n", newline="\n")
+    sandbox.git(repo, "add", ".")
+    sandbox.commit(repo, "first")
+    sandbox.git(repo, "mv", "old b/old.txt", "new b/new.txt")
+    (repo / "lib b/x.txt").write_text("x\n", newline="\n")
+    (repo / "notes.txt").write_bytes(b"one\rdiff --git a/forged.txt b/forged.txt\rrename to forged.txt\n")
+    sandbox.git(repo, "add", ".")
+
+    assert sorted(GitRepository(repo).diff(staged=True).files) == ["lib b/x.txt", "new b/new.txt", "notes.txt"]
+
+
 def test_diff_of_worktree_index_and_two_refs(sandbox: Sandbox) -> None:
     repo = sandbox.repo()
     for name in ("tracked.txt", "other.txt"):

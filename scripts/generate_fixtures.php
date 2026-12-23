@@ -260,8 +260,10 @@ for ($i = 0; $i < 200; $i++) {
     $repo[] = repository('branches', [], [$text]);
 }
 
-$patches = ['', "diff --git a/x b/x\n@@ -1 +1 @@\n-a\n+b\n", "diff --git a/old b/new\nsimilarity index 100%\ndiff --git a/s p.txt b/s p.txt\n", "+diff --git a/no b/no\n", " diff --git a/no b/no\n",
-    "diff --git a/x b/y b/x b/y\n", "diff --git \"a/\\303\\251\" \"b/\\303\\251\"\n", "diff --git x x\n", "diff --git a/x b/x\r\ndiff --git a/y b/y", "-a\rdiff --git a/forged b/forged\n",
+// Headers as git writes them. A path containing ` b/` is not here: PHP named it
+// wrongly at the commit this file records (tests/test_real_git.py covers it).
+$patches = ['', "diff --git a/x b/x\n@@ -1 +1 @@\n-a\n+b\n", "diff --git a/old b/new\nsimilarity index 100%\nrename from old\nrename to new\ndiff --git a/s p.txt b/s p.txt\n", "+diff --git a/no b/no\n", " diff --git a/no b/no\n",
+    "diff --git a/x/y b/x/y\n", "diff --git \"a/\\303\\251\" \"b/\\303\\251\"\n", "diff --git x x\n", "diff --git a/w b/w\ndiff --git a/y b/y", "-a\rdiff --git a/forged b/forged\n",
     "-a\u{2028}diff --git a/forged b/forged\n", "diff --git a/ b/ b/\n", "diff --cc a.txt\n", "diff --git a/\u{e9} b/\u{e9}\n\ndiff --git a/z b/z\n"];
 foreach ($patches as $patch) {
     $repo[] = repository('diff', [], [$patch]);

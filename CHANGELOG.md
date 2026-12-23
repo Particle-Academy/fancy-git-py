@@ -10,11 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- `diff()` names a file correctly when its path contains ` b/`, such as
-  `lib b/x.txt`. It used to report `x.txt b/lib b/x.txt`. Nothing to do.
-
 ## [0.1.0] - 2026-12-21
 
 First release.

@@ -7,7 +7,7 @@ is, is in [README.md](./README.md). Notes for working ON this repo's code are in
 ## Install
 
 ```bash
-pip install fancy-git
+pip install fancy-git-core
 ```
 
 - Python `>=3.11`, and `git` 2.31 or newer on `PATH` (or an absolute path).

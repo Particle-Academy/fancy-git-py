@@ -35,7 +35,7 @@ repo.push("origin", "main")  # runs only when you call it without propose
 ## Install
 
 ```bash
-pip install fancy-git
+pip install fancy-git-core
 ```
 
 Python 3.11 or newer and a `git` executable (2.31 or newer). No dependencies.

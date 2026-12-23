@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-# The repository is `fancy-git-py`; the distribution drops the suffix, like
-# every other Python package in the kit (publishing.md).
-name = "fancy-git"
+# The repository is `fancy-git-py`. The distribution is not `fancy-git`: PyPI
+# refuses it as too similar to the unrelated `fancygit`. The import is `fancy_git`.
+name = "fancy-git-core"
 version = "0.1.0"
 description = "Headless Git for Python: proposal-first mutations, secret redaction and one normalized contract for GitHub, GitLab and Bitbucket. Standard library only."
 readme = "README.md"

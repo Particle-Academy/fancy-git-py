@@ -148,7 +148,7 @@ jobs:
           python -m pip list --format=freeze
           python - <<'PY'
           import importlib.metadata as md
-          allowed = {"fancy-git", "pytest", "pip", "setuptools", "wheel",
+          allowed = {"fancy-git-core", "pytest", "pip", "setuptools", "wheel",
                      "iniconfig", "packaging", "pluggy", "exceptiongroup", "tomli",
                      "colorama", "pygments"}
           installed = {d.metadata["Name"].lower() for d in md.distributions()}

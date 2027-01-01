@@ -38,8 +38,8 @@ The Python twin of `particle-academy/fancy-git` (PHP, the reference) and
 
   The file records the PHP commit it came from. Update `EXPECTED_COUNTS` too.
 - **Every argument list stays PHP's.** A setting git must always have goes in
-  `SubprocessRunner.environment()`, not in argv. The two exceptions are in
-  `diff()`, and the tests strip exactly those two before comparing.
+  `SubprocessRunner.environment()`, not in argv. The exceptions are in
+  `diff()`, and the tests strip exactly those before comparing.
 - **No shell, ever.** No `shell=True`, no string command, no `os.system`, no
   batch file. `test_no_shell_is_ever_used` reads the source.
 - **Every value that reaches git from a caller is checked by
@@ -56,10 +56,9 @@ The Python twin of `particle-academy/fancy-git` (PHP, the reference) and
 
 ## Where this port leaves PHP, on purpose
 
-- `diff()` adds `--no-textconv` and `--date-order`. The second makes the implicit
-  `git diff --no-index` mode fail, which in PHP and Node reads any file outside
-  the repository when both refs are paths.
-- Hooks, `core.fsmonitor`, `log.showSignature` and the `fd::` transport are
+- `diff()` adds `--no-textconv`, `--submodule=short` and `--date-order` to what the
+  fixtures recorded. PHP and Node send them too since their security releases.
+- Hooks (files and config), `core.fsmonitor`, `log.showSignature` and the `fd::` transport are
   switched off, and `GIT_TERMINAL_PROMPT=0` is set, through the environment.
 - A remote carrying a credential is refused. PHP and Node run it and echo it in
   the proposal.
@@ -78,7 +77,7 @@ The Python twin of `particle-academy/fancy-git` (PHP, the reference) and
 ```bash
 python -m venv .venv && .venv/Scripts/python -m pip install -e . --group dev
 pytest
-python tests/sabotage.py    # 40 mutations, every one must be caught
+python tests/sabotage.py    # 42 mutations, every one must be caught
 ruff check . && ruff format --check . && mypy
 ```
 

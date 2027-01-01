@@ -25,8 +25,8 @@ EXPECTED_COUNTS = {
     "credentialRemotes": 12,
 }
 
-# The two options this port adds to `git diff`. See GitRepository.diff.
-DIFF_ADDITIONS = ["--no-textconv", "--date-order"]
+# The options this port adds to the recorded `git diff`. See GitRepository.diff.
+DIFF_ADDITIONS = ["--no-textconv", "--submodule=short", "--date-order"]
 ARGUMENTS = {"from": "from_ref", "to": "to_ref"}
 
 
@@ -120,8 +120,8 @@ def replay(row: dict[str, Any]) -> tuple[dict[str, Any], StubProcessRunner]:
         assert call[4] == repository.directory
         call = [*call[:4], "<dir>", *call[5:]]
         if call[6] == "diff":
-            assert call[9:11] == DIFF_ADDITIONS
-            del call[9:11]
+            assert call[9:12] == DIFF_ADDITIONS
+            del call[9:12]
         calls.append(call)
     answer["calls"] = calls
     answer["timeouts"] = runner.timeouts

@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 # The repository is `fancy-git-py`. The distribution is not `fancy-git`: PyPI
 # refuses it as too similar to the unrelated `fancygit`. The import is `fancy_git`.
 name = "fancy-git-core"
-version = "0.1.0"
+version = "0.1.1"
 description = "Headless Git for Python: proposal-first mutations, secret redaction and one normalized contract for GitHub, GitLab and Bitbucket. Standard library only."
 readme = "README.md"
 # Matches every other Python package in the kit.

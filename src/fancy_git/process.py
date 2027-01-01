@@ -25,6 +25,35 @@ DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 """Bytes accepted on stdout, and again on stderr, before the command is stopped."""
 
 
+# Every hook event git runs. core.hooksPath covers hook files only, and git 2.54 and
+# newer also take hooks from config, so each event is switched off by name. Git
+# versions without that switch ignore it.
+_HOOK_EVENTS = (
+    "applypatch-msg",
+    "pre-applypatch",
+    "post-applypatch",
+    "pre-commit",
+    "pre-merge-commit",
+    "prepare-commit-msg",
+    "commit-msg",
+    "post-commit",
+    "pre-rebase",
+    "post-checkout",
+    "post-merge",
+    "pre-push",
+    "pre-receive",
+    "update",
+    "proc-receive",
+    "post-receive",
+    "post-update",
+    "reference-transaction",
+    "push-to-checkout",
+    "pre-auto-gc",
+    "post-rewrite",
+    "post-index-change",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class ProcessResult:
     stdout: str
@@ -166,6 +195,7 @@ class SubprocessRunner:
         ]
         if not self.allow_hooks:
             settings.append(("core.hooksPath", "/dev/null"))
+            settings += [(f"hook.{event}.enabled", "false") for event in _HOOK_EVENTS]
         given = env.get("GIT_CONFIG_COUNT", "")
         first = int(given) if given.isascii() and given.isdigit() else 0
         for index, (key, value) in enumerate(settings, first):

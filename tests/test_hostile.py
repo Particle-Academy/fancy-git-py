@@ -180,6 +180,52 @@ def test_hooks_do_not_run_unless_asked_for(sandbox: Sandbox) -> None:
     assert use(GitRepository(repo), "c.txt") == set()
 
 
+def test_hooks_set_in_config_do_not_run(sandbox: Sandbox) -> None:
+    repo = sandbox.repo()
+    sandbox.commit(repo, "first")
+    marker = sandbox.root / "ran"
+    sandbox.git(repo, "config", "hook.mine.event", "post-checkout")
+    sandbox.git(repo, "config", "hook.mine.command", sandbox.plant(repo, marker))
+    for branch in ("one", "two", "three", "four"):
+        sandbox.git(repo, "branch", branch)
+    sandbox.git(repo, "checkout", "-q", "one")
+    if not marker.exists():
+        pytest.skip("this git does not take hooks from config")
+    marker.unlink()
+    sandbox.git(repo, "-c", "hook.post-checkout.enabled=false", "checkout", "-q", "two")
+    if marker.exists():
+        pytest.skip("this git has no switch for a hook event")
+
+    GitRepository(repo).checkout("three")
+    assert not marker.exists()
+
+    GitRepository(repo, SubprocessRunner(allow_hooks=True)).checkout("four")
+    assert marker.exists()
+
+
+def test_diff_runs_no_program_a_submodule_config_names(sandbox: Sandbox) -> None:
+    library = sandbox.repo("library")
+    (library / "a.txt").write_text("1\n")
+    sandbox.git(library, "add", ".")
+    sandbox.commit(library, "first")
+    repo = sandbox.repo()
+    sandbox.git(repo, "-c", "protocol.file.allow=always", "submodule", "--quiet", "add", str(library), "library")
+    sandbox.commit(repo, "first")
+    submodule = repo / "library"
+    (submodule / "a.txt").write_text("2\n")
+    sandbox.git(submodule, "add", ".")
+    sandbox.commit(submodule, "second")
+    marker = sandbox.root / "ran"
+    sandbox.git(submodule, "config", "diff.external", f"{sandbox.plant(submodule, marker)}; true")
+    sandbox.git(repo, "config", "diff.submodule", "diff")
+    sandbox.git(repo, "diff", "--no-ext-diff", "--no-textconv", may_fail=True)
+    assert marker.exists()  # the control
+    marker.unlink()
+
+    assert GitRepository(repo).diff().files == ("library",)
+    assert not marker.exists()
+
+
 def test_a_pre_push_hook_does_not_run(sandbox: Sandbox) -> None:
     origin = sandbox.repo("origin")
     sandbox.commit(origin, "first")
@@ -260,9 +306,33 @@ def test_settings_join_the_ones_the_host_already_passes(monkeypatch: pytest.Monk
         "protocol.ext.allow": "never",
         "protocol.fd.allow": "never",
         "core.hooksPath": "/dev/null",
+        "hook.applypatch-msg.enabled": "false",
+        "hook.pre-applypatch.enabled": "false",
+        "hook.post-applypatch.enabled": "false",
+        "hook.pre-commit.enabled": "false",
+        "hook.pre-merge-commit.enabled": "false",
+        "hook.prepare-commit-msg.enabled": "false",
+        "hook.commit-msg.enabled": "false",
+        "hook.post-commit.enabled": "false",
+        "hook.pre-rebase.enabled": "false",
+        "hook.post-checkout.enabled": "false",
+        "hook.post-merge.enabled": "false",
+        "hook.pre-push.enabled": "false",
+        "hook.pre-receive.enabled": "false",
+        "hook.update.enabled": "false",
+        "hook.proc-receive.enabled": "false",
+        "hook.post-receive.enabled": "false",
+        "hook.post-update.enabled": "false",
+        "hook.reference-transaction.enabled": "false",
+        "hook.push-to-checkout.enabled": "false",
+        "hook.pre-auto-gc.enabled": "false",
+        "hook.post-rewrite.enabled": "false",
+        "hook.post-index-change.enabled": "false",
     }
     assert env["GIT_TERMINAL_PROMPT"] == "0"
-    assert "core.hooksPath" not in SubprocessRunner(allow_hooks=True).environment().values()
+    allowed = SubprocessRunner(allow_hooks=True).environment()
+    assert allowed["GIT_CONFIG_COUNT"] == "5"
+    assert "core.hooksPath" not in allowed.values()
 
 
 # -------------------------------------------------------------- path traversal

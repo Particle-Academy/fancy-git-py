@@ -121,12 +121,13 @@ class GitRepository:
         paths: Sequence[str] = (),
         timeout: float | None = None,
     ) -> Diff:
-        # Two options the PHP and Node packages do not send. --no-textconv: a
-        # repository's config can name a textconv program. --date-order: it changes
+        # --no-textconv: a repository's config can name a textconv program.
+        # --submodule=short: git's default. The inline format starts a second git in
+        # the submodule, which these options do not reach. --date-order: it changes
         # nothing in a diff, but `git diff --no-index` rejects it, and git switches
         # to that mode by itself when two arguments point outside the repository,
         # which would make this method a way to read any file on the machine.
-        args = ["diff", "--no-ext-diff", "--binary", "--no-textconv", "--date-order"]
+        args = ["diff", "--no-ext-diff", "--binary", "--no-textconv", "--submodule=short", "--date-order"]
         if staged:
             args.append("--cached")
         for ref in (from_ref, to_ref):

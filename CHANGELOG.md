@@ -10,8 +10,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Security
+
+- **Hooks set in git config are now off too.** Only hook files were off by default, and
+  git 2.54 and newer also take hooks from config.
+
+  **What you must do:** upgrade. If you need such hooks, pass
+  `SubprocessRunner(allow_hooks=True)` for repositories you trust. If you have
+  git 2.54, move to a newer git: 2.54 may not be able to switch these hooks off. A
+  `ProcessRunner` of your own that uses `SubprocessRunner.environment()` gets this too; any
+  other must set `hook.<event>.enabled=false` for each hook event itself.
+- **`GitRepository.diff()` no longer runs a program that a submodule's config names.** It
+  could do so when git was set to show submodule changes in full.
+
+  **What you must do:** upgrade. If you set `diff.submodule` in your git config,
+  `diff()` no longer uses it: a submodule always shows as its old and new commit.
+
 ### Changed
 
+- **Docs:** `AGENTS.md` lists more of the programs a repository's config can still
+  start. Nothing to do.
 - **Docs:** the README and `AGENTS.md` say this package is on the Fancy MCP catalog
   server, which it now is. No code changed; nothing to do.
 
